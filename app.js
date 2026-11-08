@@ -439,7 +439,7 @@ function renderHome(){
       const isW = t.type === 'water';
       const sub = isW ? 'השקיה' : 'דישון';
       const overText = t.st.never ? 'טרם סומן ביצוע' : (t.st.dueIn < 0 ? ('באיחור של ' + (-t.st.dueIn) + ' ימים') : 'מועד הטיפול היום');
-      const rainNote = (isW && wxCache.rained) ? ' <span style="color:#2980b9">🌧 ירד גשם (' + wxCache.mm + ' מ״מ) — אפשר לדלג</span>' : '';
+      const rainNote = (isW && wxCache.rained) ? ' <span style="color:#2980b9">🌧 ירד גשם (' + wxCache.mm + ' מ״מ) — במרפסת המקורה זה לא השקיה, לבדוק לחות</span>' : '';
       return '<div class="task-card"><div class="t-photo"><img src="' + esc(plantImg(t.p)) + '" alt=""></div>'
         + '<div class="t-main"><div class="t-name">' + esc(t.p.name) + '</div>'
         + '<div class="t-sub ' + (t.st.dueIn < 0 || t.st.never ? 'over' : '') + '">' + sub + ' · ' + esc(overText) + rainNote + '</div></div>'
@@ -701,7 +701,7 @@ function renderTuyaWeather(){
   renderRainAdvice();
 }
 
-/* ============ השקיה לפי מזג אוויר — המלצת דילוג + דחיית גשם בבקר ============ */
+/* ============ השקיה לפי מזג אוויר — מידע גשם + דחיית גשם בבקר (הצמחים במרפסת מקורה — גשם אינו השקיה) ============ */
 let rainForecastMm = null; // תחזית גשם ל־24 השעות הקרובות (מ"מ)
 async function checkRainForecast(){
   try{
@@ -735,7 +735,8 @@ function renderRainAdvice(){
   let msg = '';
   if(pastMm >= 3) msg += 'ירדו ' + pastMm + ' מ"מ גשם ביומיים האחרונים. ';
   if(fc !== null && fc >= 3) msg += 'צפויים עוד ' + fc + ' מ"מ ביממה הקרובה. ';
-  msg += delayActive ? 'דחיית ההשקיה בגשם פעילה בבקר ✅' : 'מומלץ לדלג על השקיה היום ולהפעיל דחיית גשם בבקר.';
+  msg += 'הצמחים במרפסת מקורה — הגשם לא מגיע אליהם, להשקות כרגיל לפי לחות האדמה. ';
+  msg += delayActive ? 'דחיית ההשקיה בגשם פעילה בבקר ✅' : 'דחיית גשם בבקר רלוונטית רק לצמחים שחשופים לגשם.';
   $('rainAdviceText').textContent = '🌧 ' + msg;
   $('rainDelayBtn').style.display = delayActive ? 'none' : '';
   $('rainDelayOffBtn').style.display = delayActive ? '' : 'none';
