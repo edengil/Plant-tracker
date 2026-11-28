@@ -27,10 +27,10 @@ window.__errBuf = [];
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
 { "imports": {
-  "firebase-app": "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js",
-  "firebase-ai": "https://www.gstatic.com/firebasejs/13.1.0/firebase-ai.js",
-  "firebase-app-check": "https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check.js",
-  "firebase-remote-config": "https://www.gstatic.com/firebasejs/13.1.0/firebase-remote-config.js"
+  "firebase-app": "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js",
+  "firebase-ai": "https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js",
+  "firebase-app-check": "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js",
+  "firebase-remote-config": "https://www.gstatic.com/firebasejs/13.4.0/firebase-remote-config.js"
 } }
 </script>
 </head>
@@ -641,10 +641,10 @@ window.__errBuf = [];
 
 <div id="toast"></div>
 
-<script src="https://www.gstatic.com/firebasejs/13.1.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/13.1.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/13.1.0/firebase-app-check-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check-compat.js"></script>
 <script type="module">
 /* אבחון AI — Firebase AI Logic עם Gemini (מופעל דרך הקונסול, ללא מפתח בקוד)
    שם המודל נטען מ־Remote Config (פרמטר ai_model) — ניתן להחלפה מרחוק בלי עדכון קוד.
@@ -655,21 +655,15 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase-app-ch
 import { getRemoteConfig, fetchAndActivate, getString } from 'firebase-remote-config';
 
 // המודול המודולרי לא תמיד רואה את אפליקציית ה־compat — מאתחלים מהצד המודולרי אם חסרה
-const MOD_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyCFUS5Kk9FgyVEzzCqXoEAY5kY8EW-hFxM",
-  authDomain: "plant-tracker-85766.firebaseapp.com",
-  projectId: "plant-tracker-85766",
-  storageBucket: "plant-tracker-85766.firebasestorage.app",
-  messagingSenderId: "740967243913",
-  appId: "1:740967243913:web:822f8b5590357c36c26658"
-};
+// התצורה חיה במקום אחד בלבד (app.js) ונחשפת כ־window.FB_CONFIG — אין עותק שני
+const MOD_FIREBASE_CONFIG = window.FB_CONFIG;
 function modApp(){ try{ return getApp(); }catch(e){ return initializeApp(MOD_FIREBASE_CONFIG); } }
 // App Check חייב אותחול גם מהצד המודולרי — הפעלת ה־compat לא חלה על קריאות המודול (AI Logic נדחה בלעדיה)
 let appCheckReady = false;
 function ensureAppCheck(){
   if(appCheckReady) return;
   appCheckReady = true;
-  try{ initializeAppCheck(modApp(), { provider: new ReCaptchaEnterpriseProvider("6LdKtOQtAAAAAGnRSXMd1lRtHev0z_exeTrROtpU"), isTokenAutoRefreshEnabled: true }); }catch(e){ /* כבר אותחל */ }
+  try{ initializeAppCheck(modApp(), { provider: new ReCaptchaEnterpriseProvider(window.APPCHECK_SITE_KEY), isTokenAutoRefreshEnabled: true }); }catch(e){ /* כבר אותחל */ }
 }
 
 const MODEL_FALLBACKS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];

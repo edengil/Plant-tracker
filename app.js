@@ -57,6 +57,9 @@ const FIREBASE_CONFIG = {
 };
 // App Check — Fraud Defense / reCAPTCHA Enterprise (מפתח אתר ציבורי, כפי שרשום בקונסול)
 const RECAPTCHA_SITE_KEY = "6LdKtOQtAAAAAGnRSXMd1lRtHev0z_exeTrROtpU";
+// מקור תצורה יחיד: המודול המודולרי ב־index.html קורא את אותה תצורה מכאן (מודולים רצים אחרי app.js)
+window.FB_CONFIG = FIREBASE_CONFIG;
+window.APPCHECK_SITE_KEY = RECAPTCHA_SITE_KEY;
 let fbAuth = null, fbDb = null, fbUser = null;
 let syncTimer = null, lastSyncAt = null, syncBusy = false;
 let plantHashCache = {};
