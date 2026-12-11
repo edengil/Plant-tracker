@@ -71,6 +71,26 @@ test('nextZoneRun finds the next scheduled slot', () => {
   assert.equal(lib.nextZoneRun(null, from), null);
 });
 
+test('careStatus Hebrew singular/plural text', () => {
+  const today = lib.todayStr();
+  const oneOver = lib.careStatus(lib.addDays(today, -8), 7);
+  assert.equal(oneOver.text, 'באיחור של 1 יום');
+  const twoOver = lib.careStatus(lib.addDays(today, -9), 7);
+  assert.equal(twoOver.text, 'באיחור של 2 ימים');
+  const inOne = lib.careStatus(lib.addDays(today, -6), 7);
+  assert.equal(inOne.text, 'בעוד 1 יום');
+  const inTwo = lib.careStatus(lib.addDays(today, -5), 7);
+  assert.equal(inTwo.text, 'בעוד 2 ימים');
+});
+
+test('nextZoneRun wraps to next week when needed', () => {
+  // Zone runs only on Fridays (5) at 06:00; from Friday 07:00 the next run is next week's Friday.
+  const zone = { active: true, days: [5], time: '06:00' };
+  const from = new Date(2026, 11, 11, 7, 0); // Friday 2026-12-11 07:00
+  const next = lib.nextZoneRun(zone, from);
+  assert.equal(lib.dateStr(next), '2026-12-18');
+});
+
 test('tuya name helpers', () => {
   assert.equal(lib.tuyaWeatherName('sunny'), 'שמשי ☀️');
   assert.equal(lib.tuyaWeatherName('RAINY'), 'גשום 🌧️');
