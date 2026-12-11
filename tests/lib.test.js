@@ -94,16 +94,41 @@ test('nextZoneRun wraps to next week when needed', () => {
 test('tuya name helpers', () => {
   assert.equal(lib.tuyaWeatherName('sunny'), 'שמשי ☀️');
   assert.equal(lib.tuyaWeatherName('RAINY'), 'גשום 🌧️');
+  assert.equal(lib.tuyaWeatherName('cloudy'), 'מעונן ☁️');
   assert.equal(lib.tuyaWeatherName('weird'), 'weird');
   assert.equal(lib.tuyaWeatherName(''), '');
   assert.equal(lib.tuyaDelayName('cancel'), 'מבוטלת');
   assert.equal(lib.tuyaDelayName('delay'), 'פעילה');
+  assert.equal(lib.tuyaDelayName('running'), 'פעילה');
   assert.equal(lib.tuyaDelayName(null), '');
 });
 
 test('fmtCountdown', () => {
   assert.equal(lib.fmtCountdown(0), '');
   assert.equal(lib.fmtCountdown(45), '45 שנ׳');
+  assert.equal(lib.fmtCountdown(59), '59 שנ׳');
+  assert.equal(lib.fmtCountdown(60), '1 דקות');
   assert.equal(lib.fmtCountdown(600), '10 דקות');
   assert.equal(lib.fmtCountdown('90'), '2 דקות');
+  assert.equal(lib.fmtCountdown('abc'), '');
+});
+
+test('fmtDateTime formats weekday, date and padded time', () => {
+  const s = lib.fmtDateTime(new Date(2026, 0, 5, 9, 7)); // Monday 2026-01-05 09:07
+  assert.ok(s.includes('5.1'));
+  assert.ok(s.endsWith('בשעה 09:07'));
+});
+
+test('addDays across a leap day', () => {
+  assert.equal(lib.addDays('2024-02-28', 1), '2024-02-29');
+  assert.equal(lib.addDays('2024-02-29', 1), '2024-03-01');
+});
+
+test('nextZoneRun default time is 06:00 when time is missing', () => {
+  const zone = { active: true, days: [6] }; // Saturdays, no time property
+  const from = new Date(2026, 11, 11, 7, 0); // Friday 07:00
+  const next = lib.nextZoneRun(zone, from);
+  assert.equal(lib.dateStr(next), '2026-12-12');
+  assert.equal(next.getHours(), 6);
+  assert.equal(next.getMinutes(), 0);
 });
