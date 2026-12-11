@@ -1,8 +1,9 @@
 /* מעקב צמחים — Service Worker: שומר את קבצי האפליקציה לזמינות לא מקוונת */
-const CACHE_NAME = 'plant-tracker-v44';
+const CACHE_NAME = 'plant-tracker-v45';
 const APP_SHELL = [
   './',
   './index.html',
+  './lib.js',
   './app.js',
   './style.css',
   './manifest.webmanifest',

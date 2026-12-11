@@ -21,6 +21,23 @@ window.__errBuf = [];
   window.addEventListener('unhandledrejection', function(e){ push('promise: ' + (e.reason && e.reason.message || e.reason), ''); });
 })();
 </script>
+<script>
+  /* Sentry — ניטור שגיאות חיצוני. טוען עצל; האתחול שלנו רץ לפני טעינת ה־SDK.
+     מאגר השגיאות המוקדם שלמעלה נשאר נתיב הלכידה היחיד: מסירים את אינטגרציות
+     ברירת המחדל שלוכדות/מוסיפות נתונים בעצמן, ומעבירים ידנית מתוך storedErrors. */
+  window.sentryOnLoad = function () {
+    try {
+      Sentry.init({
+        environment: 'production',
+        integrations: function(list){
+          var off = ['GlobalHandlers', 'Breadcrumbs', 'BrowserSession', 'HttpContext', 'Dedupe'];
+          return list.filter(function(i){ return off.indexOf(i.name) === -1; });
+        }
+      });
+    } catch (e) { /* טלמטריה לעולם לא שוברת את האפליקציה */ }
+  };
+</script>
+<script src="https://js-de.sentry-cdn.com/8c4adc13b6306012a7ddc07269436c61.min.js" crossorigin="anonymous"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -767,6 +784,7 @@ window.aiVerifyDiagnosis = async function(dataURL, plantName, diagnosisText){
   }catch(e){ return null; }
 };
 </script>
+<script src="lib.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
