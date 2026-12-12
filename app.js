@@ -121,7 +121,7 @@ async function pushCloud(){
     setSyncStatus('ok');
     // גיבוי היסטורי — נשמר פעם ביום לכל היותר
     saveHistorySnapshot();
-  }catch(e){ setSyncStatus('error'); }
+  }catch(e){ if(window.__errBuf) window.__errBuf.push({ msg: 'pushCloud: ' + ((e && e.code) || '') + ' ' + ((e && e.message) || e), src: 'app.js', at: new Date().toISOString() }); setSyncStatus('error'); }
   syncBusy = false;
 }
 /* גיבוי ענן אוטומטי עם היסטוריית גרסאות (עד 30 ימים אחורה) */
@@ -217,7 +217,7 @@ async function pullCloud(){
     else { await pushCloud(); return; }
     lastSyncAt = new Date();
     setSyncStatus('ok');
-  }catch(e){ setSyncStatus('error'); }
+  }catch(e){ if(window.__errBuf) window.__errBuf.push({ msg: 'pullCloud: ' + ((e && e.code) || '') + ' ' + ((e && e.message) || e), src: 'app.js', at: new Date().toISOString() }); setSyncStatus('error'); }
 }
 async function signInGoogle(){
   if(!fbAuth){ toast('שירות הסנכרון לא נטען — בדקו חיבור רשת ורעננו'); return; }
@@ -2197,6 +2197,13 @@ async function enableNotifications(){
       try{
         const key = sub.getKey ? sub.getKey('p256dh') : null;
         if(!key) throw new Error('stale sub');
+        // מנוי שנוצר עם מפתח שרת ישן לעולם לא יקבל דחיפות (VapidPkHashMismatch) — מבטלים ונרשמים מחדש
+        const curKey = sub.options && sub.options.applicationServerKey;
+        if(curKey){
+          const want = urlB64ToUint8Array(VAPID_PUBLIC_KEY);
+          const curArr = new Uint8Array(curKey);
+          if(curArr.length !== want.length || curArr.some((v, i) => v !== want[i])) throw new Error('old server key');
+        }
       }catch(e){ await sub.unsubscribe(); sub = null; }
     }
     if(!sub){
