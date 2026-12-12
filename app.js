@@ -2194,17 +2194,10 @@ async function enableNotifications(){
     const reg = await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if(sub){
-      try{
-        const key = sub.getKey ? sub.getKey('p256dh') : null;
-        if(!key) throw new Error('stale sub');
-        // מנוי שנוצר עם מפתח שרת ישן לעולם לא יקבל דחיפות (VapidPkHashMismatch) — מבטלים ונרשמים מחדש
-        const curKey = sub.options && sub.options.applicationServerKey;
-        if(curKey){
-          const want = urlB64ToUint8Array(VAPID_PUBLIC_KEY);
-          const curArr = new Uint8Array(curKey);
-          if(curArr.length !== want.length || curArr.some((v, i) => v !== want[i])) throw new Error('old server key');
-        }
-      }catch(e){ await sub.unsubscribe(); sub = null; }
+      // תמיד נרשמים מחדש עם מפתח השרת הנוכחי: מנוי שנוצר עם מפתח ישן לעולם לא יקבל
+      // דחיפות (VapidPkHashMismatch), ולא בכל הדפדפנים אפשר לקרוא את מפתח המנוי הקיים
+      try{ await sub.unsubscribe(); }catch(e){}
+      sub = null;
     }
     if(!sub){
       sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8Array(VAPID_PUBLIC_KEY) });
