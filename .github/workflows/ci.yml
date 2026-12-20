@@ -28,7 +28,7 @@ jobs:
             tests/lib.test.js
           test -s coverage/lcov.info && grep -q "SF:lib.js" coverage/lcov.info
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           files: coverage/lcov.info
           fail_ci_if_error: false
