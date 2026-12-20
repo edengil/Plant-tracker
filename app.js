@@ -165,7 +165,7 @@ async function restoreHistorySnapshot(day){
     const d = await fbDb.collection('users').doc(fbUser.uid).collection('history').doc(day).get();
     if(!d.exists) return false;
     const h = d.data();
-    if(!confirm('לשחזר את הגיבוי מ־' + day + '? הנתונים הנוכחיים יוחלפו.')) return false;
+    if(!await askConfirm('לשחזר את הגיבוי מ־' + day + '? הנתונים הנוכחיים יוחלפו.')) return false;
     state.plants = h.plants || [];
     if(Array.isArray(h.planters)) state.planters = h.planters;
     state.zones = h.zones || [];
@@ -342,6 +342,25 @@ function openModal(id){ $(id).classList.add('open'); }
 function closeModal(id){ $(id).classList.remove('open'); }
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
 document.querySelectorAll('.modal-backdrop').forEach(m => m.addEventListener('click', e => { if(e.target === m) m.classList.remove('open'); }));
+
+/* אישור בתוך האפליקציה במקום חלון confirm מקורי של הדפדפן —
+   אותו שער אישור, אבל נראה כמו שאר האפליקציה וניתן לבדיקה אוטומטית */
+let confirmResolve = null;
+function askConfirm(msg){
+  return new Promise(res => {
+    if(confirmResolve) confirmResolve(false);
+    confirmResolve = res;
+    $('confirmMsg').textContent = msg;
+    openModal('confirmModal');
+  });
+}
+function answerConfirm(v){
+  closeModal('confirmModal');
+  const r = confirmResolve; confirmResolve = null;
+  if(r) r(v);
+}
+$('confirmModal').addEventListener('click', e => { if(e.target === $('confirmModal')) answerConfirm(false); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && confirmResolve) answerConfirm(false); });
 
 /* ================= רינדור: כרטיס צמח ================= */
 function plantCardHTML(p){
@@ -601,12 +620,12 @@ function renderTuyaZones(){
       + '<label class="switch"><input type="checkbox" data-tuya-zone="' + i + '"' + (on ? ' checked' : '') + '><span class="track"></span></label>'
       + '</div>';
   }).join('');
-  box.querySelectorAll('[data-tuya-zone]').forEach(t => t.addEventListener('click', (e) => {
+  box.querySelectorAll('[data-tuya-zone]').forEach(t => t.addEventListener('click', async (e) => {
     e.preventDefault(); // המתג לא מתהפך מעצמו — רק אחרי אישור מפורש
     if(tuyaCmdBusy) return;
     const i = Number(t.dataset.tuyaZone);
     const targetOn = !t.checked;
-    if(!confirm((targetOn ? 'להפעיל את ' : 'לכבות את ') + TUYA_ZONE_NAMES[i-1] + '?')) return;
+    if(!await askConfirm((targetOn ? 'להפעיל את ' : 'לכבות את ') + TUYA_ZONE_NAMES[i-1] + '?')) return;
     t.checked = targetOn;
     toggleTuyaZone(i, targetOn);
   }));
@@ -795,8 +814,8 @@ function saveSched(){
   save(); closeSchedForm(); renderSchedules(); pushSchedulesToWorker();
   toast('הלוז נשמר ונדחף לשרת');
 }
-function deleteSched(id){
-  if(!confirm('למחוק את הלוז?')) return;
+async function deleteSched(id){
+  if(!await askConfirm('למחוק את הלוז?')) return;
   state.schedules = getSchedules().filter(x => x.id !== id);
   save(); renderSchedules(); pushSchedulesToWorker();
   toast('הלוז נמחק');
@@ -1508,10 +1527,10 @@ function saveZone(){
   }
   save(); closeZoneForm(); renderAll(); toast('האזור נשמר');
 }
-function deleteZone(id){
+async function deleteZone(id){
   const z = getZone(id);
   if(!z) return;
-  if(!confirm('למחוק את האזור "' + z.name + '"? צמחים שמשויכים אליו יחזרו להשקיה ידנית.')) return;
+  if(!await askConfirm('למחוק את האזור "' + z.name + '"? צמחים שמשויכים אליו יחזרו להשקיה ידנית.')) return;
   state.zones = state.zones.filter(x => x.id !== id);
   state.plants.forEach(p => { if(p.mode === 'auto' && p.zoneId === id){ p.mode = 'manual'; p.zoneId = null; } });
   save(); renderAll(); toast('האזור נמחק');
@@ -1567,9 +1586,9 @@ function renderJournal(p){
       + '<div class="note" style="font-size:11px;margin-top:2px">' + esc(fmtDate(e.date)) + (e.note ? ' · ' + esc(e.note) : '') + '</div>'
       + '<button class="journal-del" data-jdel="' + e.id + '" aria-label="מחק תמונה" style="position:absolute;top:4px;left:4px;background:rgba(0,0,0,.55);color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:14px;line-height:1">✕</button>'
       + '</div>').join('') + '</div>';
-  $('d_journal').querySelectorAll('[data-jdel]').forEach(b => b.addEventListener('click', ev => {
+  $('d_journal').querySelectorAll('[data-jdel]').forEach(b => b.addEventListener('click', async ev => {
     ev.stopPropagation();
-    if(!confirm('למחוק את התמונה הזו מהיומן?')) return;
+    if(!await askConfirm('למחוק את התמונה הזו מהיומן?')) return;
     const pl = state.plants.find(x => x.id === p.id);
     if(pl){ pl.journal = getJournal(pl).filter(x => x.id !== b.dataset.jdel); save(); openDetail(p.id); }
   }));
@@ -1730,13 +1749,13 @@ function guideIntervalsFor(p){
   }
   return null;
 }
-function refreshFromGuide(){
+async function refreshFromGuide(){
   const id = $('detailModal').dataset.plantId;
   const p = state.plants.find(x => x.id === id);
   if(!p) return;
   const g = guideIntervalsFor(p);
   if(!g) return;
-  if(!confirm('לעדכן את מרווחי הטיפול לפי המדריך העדכני?\nהשקיה כל ' + g.water + ' ימים, דישון כל ' + g.fert + ' ימים.\n(תאריכי הטיפול האחרון לא ישתנו)')) return;
+  if(!await askConfirm('לעדכן את מרווחי הטיפול לפי המדריך העדכני?\nהשקיה כל ' + g.water + ' ימים, דישון כל ' + g.fert + ' ימים.\n(תאריכי הטיפול האחרון לא ישתנו)')) return;
   p.waterInterval = g.water;
   p.fertInterval = g.fert;
   save(); openDetail(p.id); renderAll();
@@ -2139,12 +2158,12 @@ function exportBackup(){
 }
 function importBackupFile(file){
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     try{
       const payload = JSON.parse(reader.result);
       const data = (payload && payload.data) ? payload.data : payload;
       if(!data || !Array.isArray(data.plants)) throw new Error('bad backup');
-      if(!confirm('לייבא את הגיבוי? הנתונים הנוכחיים באפליקציה יוחלפו בנתוני הגיבוי.')) return;
+      if(!await askConfirm('לייבא את הגיבוי? הנתונים הנוכחיים באפליקציה יוחלפו בנתוני הגיבוי.')) return;
       state = Object.assign(defaultState(), data);
       save(); renderAll();
       $('backupStatus').textContent = 'הגיבוי יובא בהצלחה (' + state.plants.length + ' צמחים).';
@@ -2313,11 +2332,11 @@ $('d_edit').addEventListener('click', () => {
   const id = $('detailModal').dataset.plantId;
   closeModal('detailModal'); openPlantForm(id);
 });
-$('d_delete').addEventListener('click', () => {
+$('d_delete').addEventListener('click', async () => {
   const id = $('detailModal').dataset.plantId;
   const p = state.plants.find(x => x.id === id);
   if(!p) return;
-  if(!confirm('למחוק את הצמח "' + p.name + '"? גם היסטוריית הטיפולים שלו תימחק.')) return;
+  if(!await askConfirm('למחוק את הצמח "' + p.name + '"? גם היסטוריית הטיפולים שלו תימחק.')) return;
   if(!Array.isArray(state.deletedPlants)) state.deletedPlants = [];
   state.deletedPlants.push({ id: id, deletedAt: new Date().toISOString() });
   state.plants = state.plants.filter(x => x.id !== id);

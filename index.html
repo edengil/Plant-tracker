@@ -656,6 +656,17 @@ window.__errBuf = [];
 <input type="file" class="hidden-input" id="photoInput" accept="image/*">
 <input type="file" class="hidden-input" id="identifyInput" accept="image/*" capture="environment">
 
+<!-- ================= CONFIRM MODAL ================= -->
+<div class="modal-backdrop" id="confirmModal" style="z-index:70">
+  <div class="modal">
+    <p id="confirmMsg" style="font-size:16px;font-weight:700;line-height:1.5;white-space:pre-line"></p>
+    <div class="btn-row" style="margin-top:16px">
+      <button class="btn" id="confirmYes" onclick="answerConfirm(true)">אישור</button>
+      <button class="btn secondary" id="confirmNo" onclick="answerConfirm(false)">ביטול</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
