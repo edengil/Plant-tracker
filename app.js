@@ -2,7 +2,7 @@
 /* ================= נתונים ================= */
 const LS_KEY = 'plant-tracker-standalone-v1';
 const LEAF_PH = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M54 10C30 12 14 26 12 44c-1 7 2 10 9 9 18-2 31-19 33-43z" fill="#ffffff" opacity=".92"/><path d="M14 50C22 36 36 24 50 16" stroke="#57b877" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>';
-const EMPTY_ART = '<div class="art"><svg viewBox="0 0 24 24" fill="none" stroke="#0b8a48" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7"/><path d="M12 14c0-3.9 2.9-6.5 7.5-6.5C19.5 11.4 16.6 14 12 14z"/><path d="M12 10.5C12 7 9.6 4.8 5 4.8c0 3.7 2.4 5.7 7 5.7z"/></svg></div>';
+const EMPTY_ART = '<div class="art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7"/><path d="M12 14c0-3.9 2.9-6.5 7.5-6.5C19.5 11.4 16.6 14 12 14z"/><path d="M12 10.5C12 7 9.6 4.8 5 4.8c0 3.7 2.4 5.7 7 5.7z"/></svg></div>';
 const WEEKDAYS = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 
 /* תמונת ברירת מחדל לפי קטגוריה — כדי שכל כרטיס ייראה חי גם בלי צילום */
@@ -165,7 +165,7 @@ async function restoreHistorySnapshot(day){
     const d = await fbDb.collection('users').doc(fbUser.uid).collection('history').doc(day).get();
     if(!d.exists) return false;
     const h = d.data();
-    if(!await askConfirm('לשחזר את הגיבוי מ־' + day + '? הנתונים הנוכחיים יוחלפו.')) return false;
+    if(!await askConfirm('לשחזר את הגיבוי מ־' + day + '? הנתונים הנוכחיים יוחלפו.', true)) return false;
     state.plants = h.plants || [];
     if(Array.isArray(h.planters)) state.planters = h.planters;
     state.zones = h.zones || [];
@@ -346,11 +346,12 @@ document.querySelectorAll('.modal-backdrop').forEach(m => m.addEventListener('cl
 /* אישור בתוך האפליקציה במקום חלון confirm מקורי של הדפדפן —
    אותו שער אישור, אבל נראה כמו שאר האפליקציה וניתן לבדיקה אוטומטית */
 let confirmResolve = null;
-function askConfirm(msg){
+function askConfirm(msg, danger){
   return new Promise(res => {
     if(confirmResolve) confirmResolve(false);
     confirmResolve = res;
     $('confirmMsg').textContent = msg;
+    $('confirmYes').className = danger ? 'btn danger-solid' : 'btn';
     openModal('confirmModal');
   });
 }
@@ -815,7 +816,7 @@ function saveSched(){
   toast('הלוז נשמר ונדחף לשרת');
 }
 async function deleteSched(id){
-  if(!await askConfirm('למחוק את הלוז?')) return;
+  if(!await askConfirm('למחוק את הלוז?', true)) return;
   state.schedules = getSchedules().filter(x => x.id !== id);
   save(); renderSchedules(); pushSchedulesToWorker();
   toast('הלוז נמחק');
@@ -997,7 +998,7 @@ function renderTreatmentTasks(){
   const alertBox = $('taskOverdueAlert');
   if(alertBox){
     alertBox.innerHTML = overdueCount > 0
-      ? '<div class="card" style="margin:8px 0;padding:12px;background:#fdecea;border-inline-start:4px solid #c0392b"><b>🔴 ' + overdueCount + ' משימות טיפול באיחור!</b><div class="note">גלול למטה לצ׳קליסט המשימות</div></div>'
+      ? '<div class="card" style="margin:8px 0;padding:12px;background:var(--danger-soft);border-inline-start:4px solid #c0392b"><b>🔴 ' + overdueCount + ' משימות טיפול באיחור!</b><div class="note">גלול למטה לצ׳קליסט המשימות</div></div>'
       : '';
   }
   box.innerHTML = html || '<p class="note">אין משימות טיפול פעילות ✅</p>';
@@ -1134,7 +1135,7 @@ function renderHealthCheck(){
   for(const p of state.plants){
     const tasks = (p.supplementTasks || []).filter(t => !t.done);
     for(const t of tasks){
-      html += '<div class="card" style="margin:8px 0;padding:10px;display:flex;align-items:center;gap:10px;background:#fff8e6">'
+      html += '<div class="card" style="margin:8px 0;padding:10px;display:flex;align-items:center;gap:10px;background:var(--amber-soft)">'
         + '<img src="' + plantImg(p) + '" style="width:50px;height:50px;border-radius:10px;object-fit:cover">'
         + '<div style="flex:1"><div class="zone-name" style="font-size:14px">📋 ' + esc(t.label) + '</div>'
         + '<div class="note">' + esc(p.name) + '</div></div>'
@@ -1206,7 +1207,7 @@ function openHealthAssessment(plantId){
   const aiNote = document.createElement('div');
   aiNote.id = 'ha_aiNote';
   aiNote.className = 'note';
-  aiNote.style.cssText = 'margin-bottom:12px;padding:10px;background:#eef6ff;border-radius:10px';
+  aiNote.style.cssText = 'margin-bottom:12px;padding:10px;background:var(--info-soft);border-radius:10px';
   aiNote.textContent = '🤖 ה־AI מנתח את התמונה…';
   $('healthAssessImg').after(aiNote);
   runHealthAiAnalysis(p);
@@ -1264,7 +1265,7 @@ function updateTreatmentStockWarning(){
     el.innerHTML = '<p class="note" style="color:#b3541e;margin-top:8px"><b>⚠️ חסרים חומרים:</b> ' + missing.map(esc).join(', ')
       + '<br>מומלץ לקנות לפני הטיפול. <button class="link-btn" onclick="closeModal(\'healthAssessModal\');showScreen(\'fertilizers\')">למסך הדשנים</button></p>';
   } else if(available.length > 0){
-    el.innerHTML = '<p class="note" style="color:#0b8a48;margin-top:8px">✅ כל החומרים (' + available.map(f => esc(f.name)).join(', ') + ') במלאי</p>';
+    el.innerHTML = '<p class="note" style="color:var(--accent);margin-top:8px">✅ כל החומרים (' + available.map(f => esc(f.name)).join(', ') + ') במלאי</p>';
   } else {
     el.innerHTML = '';
   }
@@ -1298,7 +1299,7 @@ function submitHealthAssessment(){
     suggestions.push('ה־AI זיהה בעיה: ' + aiNotes);
   }
   if(suggestions.length === 0) suggestions.push('הצמח נראה טוב! המשך כרגיל ✅');
-  let html = '<div class="card" style="margin-top:10px;padding:12px;background:#f0f7f0">'
+  let html = '<div class="card" style="margin-top:10px;padding:12px;background:var(--card-tint)">'
     + '<div class="zone-name">המלצות:</div>'
     + '<ul style="margin:8px 0;padding-inline-start:20px">' + suggestions.map(s => '<li class="note">' + esc(s) + '</li>').join('') + '</ul></div>';
   // משימת תוספים — אם הומלצו תוספים, נוצרת משימה אוטומטית
@@ -1311,7 +1312,7 @@ function submitHealthAssessment(){
         id: uid(), label: 'הוסף תוספים: ' + uniqSupp.join(' + '),
         createdAt: new Date().toISOString(), done: false
       });
-      html += '<div class="card" style="margin-top:10px;padding:12px;background:#fff8e6">'
+      html += '<div class="card" style="margin-top:10px;padding:12px;background:var(--amber-soft)">'
         + '<div class="note">📋 נוספה משימה: <b>הוסף תוספים (' + esc(uniqSupp.join(' + ')) + ')</b> — תופיע בדף הראשי.</div></div>';
     }
   }
@@ -1386,7 +1387,7 @@ function renderPlanters(){
     const plants = planterPlants(pl.id);
     return '<div class="card" style="margin:8px 0;padding:12px">'
     + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'
-    + '<span class="chip" style="background:#e8f5e9;font-weight:700">#' + (pl.number || '?') + '</span>'
+    + '<span class="chip" style="background:var(--green-soft);font-weight:700">#' + (pl.number || '?') + '</span>'
     + '<div class="zone-name" style="flex:1">' + esc(pl.name) + '</div>'
     + '<button class="btn" style="padding:4px 10px;font-size:12px" onclick="openPlanterEdit(\'' + pl.id + '\')">ערוך</button>'
     + '</div>'
@@ -1451,7 +1452,7 @@ function renderFertilizers(){
     + '</div>';
   }).join('')
   + '<button class="btn" style="width:100%;margin:8px 0" onclick="openModal(\'addFertModal\')">+ קניתי חומר חדש</button>'
-  + '<div class="card" style="margin:8px 0;padding:12px;background:#f0f7f0">'
+  + '<div class="card" style="margin:8px 0;padding:12px;background:var(--card-tint)">'
   + '<div class="zone-name">כללי ערבוב</div>'
   + '<p class="note" style="white-space:pre-line">ארבעת דשני KF (KF-10, G&B, MICRO, ACO ACID) — מותר לערבב יחד.\nסדר ערבוב: מים ← KF-10 ← G&B ← MICRO ← חומצה אחרונה.\nKF Guard — תמיד בנפרד, לעולם לא לערבב!</p>'
   + '</div>';
@@ -1530,7 +1531,7 @@ function saveZone(){
 async function deleteZone(id){
   const z = getZone(id);
   if(!z) return;
-  if(!await askConfirm('למחוק את האזור "' + z.name + '"? צמחים שמשויכים אליו יחזרו להשקיה ידנית.')) return;
+  if(!await askConfirm('למחוק את האזור "' + z.name + '"? צמחים שמשויכים אליו יחזרו להשקיה ידנית.', true)) return;
   state.zones = state.zones.filter(x => x.id !== id);
   state.plants.forEach(p => { if(p.mode === 'auto' && p.zoneId === id){ p.mode = 'manual'; p.zoneId = null; } });
   save(); renderAll(); toast('האזור נמחק');
@@ -1588,7 +1589,7 @@ function renderJournal(p){
       + '</div>').join('') + '</div>';
   $('d_journal').querySelectorAll('[data-jdel]').forEach(b => b.addEventListener('click', async ev => {
     ev.stopPropagation();
-    if(!await askConfirm('למחוק את התמונה הזו מהיומן?')) return;
+    if(!await askConfirm('למחוק את התמונה הזו מהיומן?', true)) return;
     const pl = state.plants.find(x => x.id === p.id);
     if(pl){ pl.journal = getJournal(pl).filter(x => x.id !== b.dataset.jdel); save(); openDetail(p.id); }
   }));
@@ -2163,7 +2164,7 @@ function importBackupFile(file){
       const payload = JSON.parse(reader.result);
       const data = (payload && payload.data) ? payload.data : payload;
       if(!data || !Array.isArray(data.plants)) throw new Error('bad backup');
-      if(!await askConfirm('לייבא את הגיבוי? הנתונים הנוכחיים באפליקציה יוחלפו בנתוני הגיבוי.')) return;
+      if(!await askConfirm('לייבא את הגיבוי? הנתונים הנוכחיים באפליקציה יוחלפו בנתוני הגיבוי.', true)) return;
       state = Object.assign(defaultState(), data);
       save(); renderAll();
       $('backupStatus').textContent = 'הגיבוי יובא בהצלחה (' + state.plants.length + ' צמחים).';
@@ -2336,7 +2337,7 @@ $('d_delete').addEventListener('click', async () => {
   const id = $('detailModal').dataset.plantId;
   const p = state.plants.find(x => x.id === id);
   if(!p) return;
-  if(!await askConfirm('למחוק את הצמח "' + p.name + '"? גם היסטוריית הטיפולים שלו תימחק.')) return;
+  if(!await askConfirm('למחוק את הצמח "' + p.name + '"? גם היסטוריית הטיפולים שלו תימחק.', true)) return;
   if(!Array.isArray(state.deletedPlants)) state.deletedPlants = [];
   state.deletedPlants.push({ id: id, deletedAt: new Date().toISOString() });
   state.plants = state.plants.filter(x => x.id !== id);

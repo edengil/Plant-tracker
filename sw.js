@@ -1,5 +1,5 @@
 /* מעקב צמחים — Service Worker: שומר את קבצי האפליקציה לזמינות לא מקוונת */
-const CACHE_NAME = 'plant-tracker-v50';
+const CACHE_NAME = 'plant-tracker-v51';
 const APP_SHELL = [
   './',
   './index.html',
@@ -8,6 +8,8 @@ const APP_SHELL = [
   './style.css',
   './manifest.webmanifest',
   './icon.svg',
+  './fonts/heebo-hebrew.woff2',
+  './fonts/heebo-latin.woff2',
   './img/hero.jpg'
 ];
 
