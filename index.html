@@ -139,7 +139,7 @@ window.__errBuf = [];
       </div>
       <p class="note" id="tuyaStatus">לא נטען עדיין — התחבר עם גוגל בהגדרות ואז לחץ "רענן סטטוס".</p>
       <p class="note" id="tuyaWeather" style="display:none;margin-top:6px"></p>
-      <div id="rainAdvice" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:#e8f4fd">
+      <div id="rainAdvice" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:var(--info-soft)">
         <div class="note" id="rainAdviceText" style="color:var(--text)"></div>
         <div class="btn-row" style="margin-top:8px">
           <button class="btn" id="rainDelayBtn">הפעל דחיית השקיה בגשם</button>
@@ -150,7 +150,7 @@ window.__errBuf = [];
     </div>
     <div class="card" id="schedCard">
       <h3>מתזמן השקיה אוטומטי</h3>
-      <p class="note" style="color:#a3541a">הלוזים כאן מחליפים את הלוזים המקומיים בבקר — חובה לכבות אותם בסמארט לייף (הבקר ← Schedule ← כבה כל לוז) כדי למנוע השקיה כפולה.</p>
+      <p class="note" style="color:var(--warn-text)">הלוזים כאן מחליפים את הלוזים המקומיים בבקר — חובה לכבות אותם בסמארט לייף (הבקר ← Schedule ← כבה כל לוז) כדי למנוע השקיה כפולה.</p>
       <div id="schedList"></div>
       <div class="btn-row" style="margin-top:8px">
         <button class="btn" id="schedAddBtn">+ הוסף לוז השקיה</button>
@@ -175,7 +175,7 @@ window.__errBuf = [];
         </div>
         <div class="field">
           <label for="schedDuration">משך (דקות)</label>
-          <input type="number" id="schedDuration" min="1" max="180" value="10">
+          <input type="number" dir="ltr" id="schedDuration" min="1" max="180" value="10">
         </div>
         <div class="field">
           <label>הלוז פעיל</label>
@@ -219,7 +219,7 @@ window.__errBuf = [];
       </div>
       <div class="field">
         <label for="z_duration">משך השקיה (דקות)</label>
-        <input type="number" id="z_duration" min="1" max="600" value="30">
+        <input type="number" dir="ltr" id="z_duration" min="1" max="600" value="30">
       </div>
       <div class="field">
         <label>האזור פעיל</label>
@@ -390,11 +390,11 @@ window.__errBuf = [];
     </div>
     <div class="field" id="f_waterWrap">
       <label for="f_water">השקיה ידנית — כל כמה ימים</label>
-      <input type="number" id="f_water" min="0" max="365" placeholder="למשל: 3">
+      <input type="number" dir="ltr" id="f_water" min="0" max="365" placeholder="למשל: 3">
     </div>
     <div class="field">
       <label for="f_fert">דישון — כל כמה ימים</label>
-      <input type="number" id="f_fert" min="0" max="365" placeholder="למשל: 30">
+      <input type="number" dir="ltr" id="f_fert" min="0" max="365" placeholder="למשל: 30">
     </div>
     <div class="field">
       <label for="f_lastWater">השקיה אחרונה</label>
@@ -481,7 +481,7 @@ window.__errBuf = [];
           <button class="btn secondary" id="dg_photoBtn">בחר / צלם תמונה</button>
           <button class="btn" id="dg_aiBtn" style="display:none">🤖 אבחון AI מהתמונה</button>
         </div>
-        <div id="dg_aiResult" class="note" style="display:none;white-space:pre-line;background:#f0f7f2;border-radius:12px;padding:12px;margin-bottom:14px"></div>
+        <div id="dg_aiResult" class="note" style="display:none;white-space:pre-line;background:var(--card-tint);border-radius:12px;padding:12px;margin-bottom:14px"></div>
       </div>
       <div class="diag-step" data-step="2" style="display:none">
         <h3 style="font-size:16px">שלב 2 — איפה הבעיה?</h3>
@@ -508,9 +508,9 @@ window.__errBuf = [];
 <div class="modal-backdrop" id="planterModal">
   <div class="modal">
     <div class="modal-head"><h3>עריכת עדנית</h3><button class="x-btn" onclick="closeModal('planterModal')">✕</button></div>
-    <div class="field"><label>מספר עדנית</label><input type="number" id="pl_number" min="1"></div>
+    <div class="field"><label>מספר עדנית</label><input type="number" dir="ltr" id="pl_number" min="1"></div>
     <div class="field"><label>שם</label><input type="text" id="pl_name" dir="auto"></div>
-    <div class="field"><label>קיבולת (ליטרים)</label><input type="number" id="pl_capacity" min="1" placeholder="למשל: 25"></div>
+    <div class="field"><label>קיבולת (ליטרים)</label><input type="number" dir="ltr" id="pl_capacity" min="1" placeholder="למשל: 25"></div>
     <div class="field"><label>סוג אדמה</label><input type="text" id="pl_soil" dir="auto" placeholder="למשל: תערובת חומצית"></div>
     <div class="field"><label>מיקום</label><input type="text" id="pl_location" dir="auto" placeholder="למשל: מרפסת מזרח"></div>
     <div class="field"><label>הערות</label><textarea id="pl_notes" dir="auto" rows="2"></textarea></div>
@@ -594,8 +594,8 @@ window.__errBuf = [];
       <div id="recoveryHandle" style="position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.5);cursor:ew-resize">
         <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.3)">↔</div>
       </div>
-      <div style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;padding:2px 8px;border-radius:10px;font-size:12px">לפני</div>
-      <div style="position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;padding:2px 8px;border-radius:10px;font-size:12px">אחרי</div>
+      <div style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;padding:2px 8px;border-radius:10px;font-size:13px">לפני</div>
+      <div style="position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;padding:2px 8px;border-radius:10px;font-size:13px">אחרי</div>
     </div>
     <div class="field" style="margin-top:12px"><label>צלם תמונה עדכנית</label><input type="file" id="recoveryPhotoInput" accept="image/*" capture="environment"></div>
     <div class="btn-row"><button class="btn" onclick="submitRecoveryPhoto()">העלה תמונה</button></div>
@@ -660,7 +660,7 @@ window.__errBuf = [];
 <!-- ================= CONFIRM MODAL ================= -->
 <div class="modal-backdrop" id="confirmModal" style="z-index:70">
   <div class="modal">
-    <p id="confirmMsg" style="font-size:16px;font-weight:700;line-height:1.5;white-space:pre-line"></p>
+    <p id="confirmMsg" style="font-size:16px;font-weight:700;line-height:1.6;white-space:pre-line"></p>
     <div class="btn-row" style="margin-top:16px">
       <button class="btn" id="confirmYes" onclick="answerConfirm(true)">אישור</button>
       <button class="btn secondary" id="confirmNo" onclick="answerConfirm(false)">ביטול</button>

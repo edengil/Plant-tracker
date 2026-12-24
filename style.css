@@ -15,7 +15,7 @@
   --text:#122019;
   --muted:#55645a;
   --border:#e2eee6;
-  --danger:#d92f35;
+  --danger:#c62828;
   --radius:24px;
   --shadow:0 10px 30px rgba(11,90,50,.10);
   --shadow-sm:0 4px 16px rgba(11,90,50,.08);
@@ -33,6 +33,9 @@
   --amber-soft:#fff8e6;
   --info-soft:#eef6ff;
   --card-tint:#f0f7f0;
+  --bad-text:#c62828;
+  --warn-text:#b3541e;
+  --rain-text:#2472a8;
   --ac-green-a:#d9f7e4;--ac-green-b:#eefaf2;
   --ac-orange-a:#ffe9d6;--ac-orange-b:#fff6ec;
   --ac-teal-a:#d8f4f0;--ac-teal-b:#eefaf8;
@@ -42,7 +45,7 @@
 html,body{margin:0;padding:0}
 html{scrollbar-gutter:stable}
 body{
-  font-size:16px;line-height:1.7;
+  font-size:16px;line-height:1.7;word-spacing:0.05em;
   font-family:'Heebo',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
   background:var(--bg);
   color:var(--text);
@@ -110,7 +113,7 @@ main{padding:0 16px;max-width:640px;margin:0 auto}
 .action-card{
   border-radius:20px;padding:16px 6px 13px;text-align:center;
   display:flex;flex-direction:column;align-items:center;gap:9px;font-weight:800;font-size:14px;color:var(--text);
-  transition:transform .12s ease;border:1px solid rgba(255,255,255,.7);
+  transition:transform .12s ease;border:1px solid var(--border);
 }
 .action-card:active{transform:scale(.95)}
 .action-card.green{background:linear-gradient(160deg,var(--ac-green-a),var(--ac-green-b))}
@@ -192,7 +195,7 @@ main{padding:0 16px;max-width:640px;margin:0 auto}
 /* ---------- generic cards & forms ---------- */
 .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:18px;margin-bottom:12px}
 .card h3{font-size:17px;font-weight:800;margin-bottom:8px}
-.note{color:var(--muted);font-size:13px;line-height:1.55}
+.note{color:var(--muted);font-size:13px;line-height:1.7}
 .field{margin-bottom:12px}
 .field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:5px}
 .field input[type=text],.field input[type=number],.field input[type=time],.field input[type=date],.field input[type=password],.field select,.field textarea{
@@ -233,22 +236,26 @@ main{padding:0 16px;max-width:640px;margin:0 auto}
 .days-picker label{
   border:1.5px solid var(--border);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700;cursor:pointer;background:var(--card);color:var(--muted);
 }
-.days-picker input{display:none}
+.days-picker input{position:absolute;width:1px;height:1px;opacity:0}
 .days-picker label:has(input:checked){background:var(--green);border-color:var(--green);color:#fff}
 .days-picker label.wknd{border-color:var(--wknd-border);color:var(--accent-deep)}
 .radio-row{display:flex;gap:8px}
 .radio-row label{
   flex:1;text-align:center;border:1.5px solid var(--border);border-radius:14px;padding:10px;font-weight:700;cursor:pointer;color:var(--muted);background:var(--card);
 }
-.radio-row input{display:none}
+.radio-row input{position:absolute;width:1px;height:1px;opacity:0}
 .radio-row label:has(input:checked){border-color:var(--green);background:var(--green-soft);color:var(--accent)}
+.radio-row label{position:relative}
+.days-picker label{position:relative}
+.switch input:focus-visible + .track{outline:2px solid var(--green);outline-offset:2px}
+.days-picker label:focus-within,.radio-row label:focus-within{outline:2px solid var(--green);outline-offset:2px}
 
 /* ---------- bottom nav (floating) ---------- */
 .bottom-nav{
   position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));inset-inline:14px;max-width:612px;margin:0 auto;
   background:var(--nav-bg);backdrop-filter:blur(14px);z-index:20;border-radius:28px;
   box-shadow:0 14px 34px rgba(11,90,50,.20);display:flex;align-items:center;justify-content:space-around;
-  padding:8px 6px;border:1px solid rgba(226,238,230,.9);
+  padding:8px 6px;border:1px solid var(--border);
 }
 .nav-btn{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;font-weight:700;color:var(--muted);padding:5px 6px;flex:1;border-radius:16px}
 .nav-btn .ic{display:flex}
@@ -263,7 +270,7 @@ main{padding:0 16px;max-width:640px;margin:0 auto}
   width:58px;height:58px;border-radius:50%;color:#fff;flex:0 0 auto;margin-top:-30px;
   background:linear-gradient(150deg,var(--lime),var(--green) 55%,var(--green-dark));
   display:flex;align-items:center;justify-content:center;
-  box-shadow:0 12px 26px rgba(11,138,72,.45);border:4px solid #fff;
+  box-shadow:0 12px 26px rgba(11,138,72,.45);border:4px solid var(--card);
 }
 .camera-btn svg{width:28px;height:28px}
 .camera-btn:active{transform:scale(.94)}
@@ -341,6 +348,9 @@ a{color:var(--accent)}
     --amber-soft:#38300f;
     --info-soft:#14273d;
     --card-tint:#16281c;
+    --bad-text:#ff8a8e;
+    --warn-text:#f0a35e;
+    --rain-text:#64b5e8;
     --ac-green-a:#173325;--ac-green-b:#122a1b;
     --ac-orange-a:#38220f;--ac-orange-b:#2a1a0c;
     --ac-teal-a:#0f2f2c;--ac-teal-b:#0c2624;

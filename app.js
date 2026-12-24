@@ -432,7 +432,7 @@ function renderHome(){
       const isW = t.type === 'water';
       const sub = isW ? 'השקיה' : 'דישון';
       const overText = t.st.never ? 'טרם סומן ביצוע' : (t.st.dueIn < 0 ? ('באיחור של ' + (-t.st.dueIn) + ' ימים') : 'מועד הטיפול היום');
-      const rainNote = (isW && wxCache.rained) ? ' <span style="color:#2980b9">🌧 ירד גשם (' + wxCache.mm + ' מ״מ) — במרפסת המקורה זה לא השקיה, לבדוק לחות</span>' : '';
+      const rainNote = (isW && wxCache.rained) ? ' <span style="color:var(--rain-text)">🌧 ירד גשם (' + wxCache.mm + ' מ״מ) — במרפסת המקורה זה לא השקיה, לבדוק לחות</span>' : '';
       return '<div class="task-card"><div class="t-photo"><img src="' + esc(plantImg(t.p)) + '" alt=""></div>'
         + '<div class="t-main"><div class="t-name">' + esc(t.p.name) + '</div>'
         + '<div class="t-sub ' + (t.st.dueIn < 0 || t.st.never ? 'over' : '') + '">' + sub + ' · ' + esc(overText) + rainNote + '</div></div>'
@@ -984,10 +984,10 @@ function renderTreatmentTasks(){
         + '</div>';
       for(const task of t.tasks){
         const isOverdue = !task.done && task.dueAt && new Date(task.dueAt).getTime() < now;
-        const dueNote = task.dueAt && !task.done ? ' <span class="note" style="font-size:11px;color:' + (isOverdue ? '#c0392b;font-weight:700' : '#888') + '">(' + (isOverdue ? 'באיחור! ' : '') + 'יעד: ' + fmtDate(task.dueAt) + ')</span>' : '';
+        const dueNote = task.dueAt && !task.done ? ' <span class="note" style="font-size:12.5px;color:' + (isOverdue ? 'var(--bad-text);font-weight:700' : 'var(--muted)') + '">(' + (isOverdue ? 'באיחור! ' : '') + 'יעד: ' + fmtDate(task.dueAt) + ')</span>' : '';
         html += '<label style="display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer">'
           + '<input type="checkbox" ' + (task.done ? 'checked' : '') + ' onchange="toggleTreatmentTask(\'' + p.id + '\',\'' + t.id + '\',\'' + task.id + '\')" style="width:18px;height:18px">'
-          + '<span class="note" style="' + (task.done ? 'text-decoration:line-through;opacity:0.6' : (isOverdue ? 'font-weight:700;color:#c0392b' : '')) + '">' + esc(task.label) + '</span>'
+          + '<span class="note" style="' + (task.done ? 'text-decoration:line-through;opacity:0.6' : (isOverdue ? 'font-weight:700;color:var(--bad-text)' : '')) + '">' + esc(task.label) + '</span>'
           + dueNote
           + '</label>';
       }
@@ -1045,7 +1045,7 @@ function renderRecoveryTracking(){
     html += '<div class="card" style="margin:8px 0;padding:12px;border-inline-start:4px solid ' + (overdue ? '#c0392b' : '#f39c12') + '">'
       + '<div class="zone-name">' + esc(p.name) + ' — ' + esc(t.label) + '</div>'
       + '<div class="note">טיפול בוצע: ' + fmtDate(t.appliedAt) + '</div>'
-      + (overdue ? '<div class="note" style="color:#c0392b;font-weight:700">⚠️ עבר פי 2 מהזמן המומלץ ללא שיפור — מומלץ להסלים (ייעוץ משתלה/אבחון מעמיק)</div>' : '<div class="note">הגיע זמן לבדוק אם השתפר!</div>')
+      + (overdue ? '<div class="note" style="color:var(--bad-text);font-weight:700">⚠️ עבר פי 2 מהזמן המומלץ ללא שיפור — מומלץ להסלים (ייעוץ משתלה/אבחון מעמיק)</div>' : '<div class="note">הגיע זמן לבדוק אם השתפר!</div>')
       + '<div style="display:flex;gap:8px;margin-top:8px">'
       + (t.beforePhoto ? '<img src="' + t.beforePhoto + '" style="width:60px;height:60px;border-radius:8px;object-fit:cover" title="לפני">' : '')
       + '<button class="btn" onclick="openRecoveryCheck(\'' + p.id + '\',\'' + t.id + '\')">בדוק עכשיו 📸</button>'
@@ -1244,7 +1244,7 @@ async function runHealthAiAnalysis(p){
     }
     if(note){
       note.innerHTML = '🤖 ה־AI ניתח את התמונה' + (result.notes ? ': ' + esc(result.notes) : '')
-        + '<br><span style="font-size:12px">מילאתי אוטומטית את מה שניתן לראות — נשאר רק לסמן את <b>מצב האדמה</b> (אי אפשר לדעת מתמונה).</span>';
+        + '<br><span style="font-size:12.5px">מילאתי אוטומטית את מה שניתן לראות — נשאר רק לסמן את <b>מצב האדמה</b> (אי אפשר לדעת מתמונה).</span>';
     }
     // שמירת תוצאת ה־AI לשימוש בהמלצות
     $('healthAssessModal').dataset.aiHealthy = result.healthy ? '1' : '0';
@@ -1262,7 +1262,7 @@ function updateTreatmentStockWarning(){
     $('healthTreatmentType').parentElement.appendChild(el);
   }
   if(missing.length > 0){
-    el.innerHTML = '<p class="note" style="color:#b3541e;margin-top:8px"><b>⚠️ חסרים חומרים:</b> ' + missing.map(esc).join(', ')
+    el.innerHTML = '<p class="note" style="color:var(--warn-text);margin-top:8px"><b>⚠️ חסרים חומרים:</b> ' + missing.map(esc).join(', ')
       + '<br>מומלץ לקנות לפני הטיפול. <button class="link-btn" onclick="closeModal(\'healthAssessModal\');showScreen(\'fertilizers\')">למסך הדשנים</button></p>';
   } else if(available.length > 0){
     el.innerHTML = '<p class="note" style="color:var(--accent);margin-top:8px">✅ כל החומרים (' + available.map(f => esc(f.name)).join(', ') + ') במלאי</p>';
@@ -1389,7 +1389,7 @@ function renderPlanters(){
     + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'
     + '<span class="chip" style="background:var(--green-soft);font-weight:700">#' + (pl.number || '?') + '</span>'
     + '<div class="zone-name" style="flex:1">' + esc(pl.name) + '</div>'
-    + '<button class="btn" style="padding:4px 10px;font-size:12px" onclick="openPlanterEdit(\'' + pl.id + '\')">ערוך</button>'
+    + '<button class="btn" style="padding:4px 10px;font-size:13px" onclick="openPlanterEdit(\'' + pl.id + '\')">ערוך</button>'
     + '</div>'
     + (pl.capacityLiters ? '<div class="note">קיבולת: ' + pl.capacityLiters + ' ליטר</div>' : '')
     + (pl.soilType ? '<div class="note">אדמה: ' + esc(pl.soilType) + '</div>' : '')
@@ -1442,12 +1442,12 @@ function renderFertilizers(){
     + '<div class="note">' + esc(f.type) + (f.quantity ? ' · ' + esc(f.quantity) : '') + '</div>'
     + '<p class="note" style="margin:6px 0">' + esc(f.desc) + '</p>'
     + '<p class="note"><b>מינון:</b> ' + esc(f.dosage) + '</p>'
-    + (f.warning ? '<p class="note" style="color:#b3541e"><b>⚠️ ' + esc(f.warning) + '</b></p>' : '')
+    + (f.warning ? '<p class="note" style="color:var(--warn-text)"><b>⚠️ ' + esc(f.warning) + '</b></p>' : '')
     + '<p class="note">' + (f.mixable ? '✅ ניתן לערבב עם דשנים אחרים' : '❌ אין לערבב — ליישם בנפרד') + '</p>'
     + '<div class="btn-row" style="margin-top:8px">'
-    + '<button class="btn secondary" style="padding:4px 10px;font-size:12px" onclick="toggleFertStock(\'' + f.id + '\')">'
+    + '<button class="btn secondary" style="padding:4px 10px;font-size:13px" onclick="toggleFertStock(\'' + f.id + '\')">'
     + (inStock ? 'סמן שאזל' : 'סמן כבמלאי') + '</button>'
-    + (f.custom ? '<button class="btn secondary" style="padding:4px 10px;font-size:12px" onclick="deleteCustomFert(\'' + f.id + '\')">מחק</button>' : '')
+    + (f.custom ? '<button class="btn secondary" style="padding:4px 10px;font-size:13px" onclick="deleteCustomFert(\'' + f.id + '\')">מחק</button>' : '')
     + '</div>'
     + '</div>';
   }).join('')
@@ -1584,7 +1584,7 @@ function renderJournal(p){
   $('d_journal').innerHTML = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'
     + j.map(e => '<div class="journal-item" style="position:relative">'
       + '<img src="' + e.photo + '" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px" alt="">'
-      + '<div class="note" style="font-size:11px;margin-top:2px">' + esc(fmtDate(e.date)) + (e.note ? ' · ' + esc(e.note) : '') + '</div>'
+      + '<div class="note" style="font-size:12.5px;margin-top:2px">' + esc(fmtDate(e.date)) + (e.note ? ' · ' + esc(e.note) : '') + '</div>'
       + '<button class="journal-del" data-jdel="' + e.id + '" aria-label="מחק תמונה" style="position:absolute;top:4px;left:4px;background:rgba(0,0,0,.55);color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:14px;line-height:1">✕</button>'
       + '</div>').join('') + '</div>';
   $('d_journal').querySelectorAll('[data-jdel]').forEach(b => b.addEventListener('click', async ev => {
@@ -1625,7 +1625,7 @@ function openCompare(plantId){
   const pick = $('comparePick');
   pick.innerHTML = j.map(e => '<button class="cmp-pick" data-cmp="' + e.id + '" style="border:2px solid transparent;border-radius:12px;padding:0;background:none">'
     + '<img src="' + e.photo + '" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px" alt="">'
-    + '<div class="note" style="font-size:11px">' + esc(fmtDate(e.date)) + '</div></button>').join('');
+    + '<div class="note" style="font-size:12.5px">' + esc(fmtDate(e.date)) + '</div></button>').join('');
   pick.querySelectorAll('[data-cmp]').forEach(b => b.addEventListener('click', () => {
     const id = b.dataset.cmp;
     if(compareSel.includes(id)){ compareSel = compareSel.filter(x => x !== id); b.style.borderColor = 'transparent'; }
@@ -2433,9 +2433,9 @@ async function renderHistory(){
     const d = new Date(h.at);
     const label = d.toLocaleDateString('he-IL', { day:'numeric', month:'numeric', year:'numeric' }) + ' ' + d.toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' });
     const n = (h.plants || []).length;
-    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #eee">'
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">'
       + '<span>' + esc(label) + ' · ' + n + ' צמחים</span>'
-      + '<button class="btn secondary" style="padding:4px 10px;font-size:12px" data-restore="' + esc(h.id) + '">שחזר</button></div>';
+      + '<button class="btn secondary" style="padding:4px 10px;font-size:13px" data-restore="' + esc(h.id) + '">שחזר</button></div>';
   }).join('');
   list.querySelectorAll('[data-restore]').forEach(b => b.addEventListener('click', async () => {
     if(await restoreHistorySnapshot(b.dataset.restore)) renderHistory();
