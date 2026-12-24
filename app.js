@@ -602,7 +602,7 @@ async function refreshTuyaStatus(){
     (j.result || []).forEach(s => { tuyaState[s.code] = s.value; });
     renderTuyaZones();
     checkRain().then(() => checkRainForecast());
-    st.textContent = 'עודכן: ' + new Date().toLocaleTimeString('he-IL');
+    st.textContent = 'עודכן: ' + new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
   }catch(e){ st.textContent = 'שגיאת רשת — בדוק חיבור ונסה שוב.'; }
 }
 function renderTuyaZones(){
@@ -782,7 +782,7 @@ function renderSchedules(){
 }
 function buildSchedDaysPicker(selected){
   $('schedDays').innerHTML = WEEKDAYS.map((n, i) =>
-    '<label><input type="checkbox" value="' + i + '"' + (selected && selected.includes(i) ? ' checked' : '') + '>' + n + '</label>'
+    '<label' + (i >= 5 ? ' class="wknd"' : '') + '><input type="checkbox" value="' + i + '"' + (selected && selected.includes(i) ? ' checked' : '') + '>' + n + '</label>'
   ).join('');
 }
 function openSchedForm(schedId){
@@ -827,7 +827,7 @@ async function pushSchedulesToWorker(){
     const r = await tuyaFetch('/api/schedules', { method: 'POST', body: JSON.stringify({ schedules: getSchedules() }) });
     if(!r){ if(st) st.textContent = 'לא מחובר לגוגל — הלוזים נשמרו מקומית וידחפו בחיבור הבא.'; return; }
     const j = await r.json();
-    if(j && j.success){ if(st) st.textContent = 'מסונכרן עם השרת · ' + j.count + ' לוזים פעילים · עדכון אחרון: ' + new Date().toLocaleTimeString('he-IL'); }
+    if(j && j.success){ if(st) st.textContent = 'מסונכרן עם השרת · ' + j.count + ' לוזים פעילים · עדכון אחרון: ' + new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}); }
     else if(st) st.textContent = 'שגיאה בדחיפה לשרת — נסה שוב.';
   }catch(e){ if(st) st.textContent = 'שגיאת רשת בדחיפה לשרת.'; }
 }
@@ -975,7 +975,7 @@ function renderTreatmentTasks(){
       const overdueTasks = t.tasks.filter(task => !task.done && task.dueAt && new Date(task.dueAt).getTime() < now);
       overdueCount += overdueTasks.length;
       const hasOverdue = overdueTasks.length > 0;
-      html += '<div class="card" style="margin:8px 0;padding:12px' + (hasOverdue ? ';border-right:4px solid #c0392b' : '') + '">'
+      html += '<div class="card" style="margin:8px 0;padding:12px' + (hasOverdue ? ';border-inline-start:4px solid #c0392b' : '') + '">'
         + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'
         + '<img src="' + plantImg(p) + '" style="width:40px;height:40px;border-radius:8px;object-fit:cover">'
         + '<div class="zone-name" style="flex:1;font-size:14px">' + esc(p.name) + ' — ' + esc(t.label) + '</div>'
@@ -997,7 +997,7 @@ function renderTreatmentTasks(){
   const alertBox = $('taskOverdueAlert');
   if(alertBox){
     alertBox.innerHTML = overdueCount > 0
-      ? '<div class="card" style="margin:8px 0;padding:12px;background:#fdecea;border-right:4px solid #c0392b"><b>🔴 ' + overdueCount + ' משימות טיפול באיחור!</b><div class="note">גלול למטה לצ׳קליסט המשימות</div></div>'
+      ? '<div class="card" style="margin:8px 0;padding:12px;background:#fdecea;border-inline-start:4px solid #c0392b"><b>🔴 ' + overdueCount + ' משימות טיפול באיחור!</b><div class="note">גלול למטה לצ׳קליסט המשימות</div></div>'
       : '';
   }
   box.innerHTML = html || '<p class="note">אין משימות טיפול פעילות ✅</p>';
@@ -1041,7 +1041,7 @@ function renderRecoveryTracking(){
     // בדיקת הסלמה: פי 2 מהזמן המומלץ
     const appliedAt = new Date(t.appliedAt).getTime();
     const overdue = (now - appliedAt) > (t.followupDays * 2 * 24 * 60 * 60 * 1000);
-    html += '<div class="card" style="margin:8px 0;padding:12px;border-right:4px solid ' + (overdue ? '#c0392b' : '#f39c12') + '">'
+    html += '<div class="card" style="margin:8px 0;padding:12px;border-inline-start:4px solid ' + (overdue ? '#c0392b' : '#f39c12') + '">'
       + '<div class="zone-name">' + esc(p.name) + ' — ' + esc(t.label) + '</div>'
       + '<div class="note">טיפול בוצע: ' + fmtDate(t.appliedAt) + '</div>'
       + (overdue ? '<div class="note" style="color:#c0392b;font-weight:700">⚠️ עבר פי 2 מהזמן המומלץ ללא שיפור — מומלץ להסלים (ייעוץ משתלה/אבחון מעמיק)</div>' : '<div class="note">הגיע זמן לבדוק אם השתפר!</div>')
@@ -1300,7 +1300,7 @@ function submitHealthAssessment(){
   if(suggestions.length === 0) suggestions.push('הצמח נראה טוב! המשך כרגיל ✅');
   let html = '<div class="card" style="margin-top:10px;padding:12px;background:#f0f7f0">'
     + '<div class="zone-name">המלצות:</div>'
-    + '<ul style="margin:8px 0;padding-right:20px">' + suggestions.map(s => '<li class="note">' + esc(s) + '</li>').join('') + '</ul></div>';
+    + '<ul style="margin:8px 0;padding-inline-start:20px">' + suggestions.map(s => '<li class="note">' + esc(s) + '</li>').join('') + '</ul></div>';
   // משימת תוספים — אם הומלצו תוספים, נוצרת משימה אוטומטית
   if(p && needsSupplements.length > 0){
     const uniqSupp = [...new Set(needsSupplements)];
@@ -1496,7 +1496,7 @@ function addCustomFert(){
 
 function buildDaysPicker(selected){
   $('z_days').innerHTML = WEEKDAYS.map((n, i) =>
-    '<label><input type="checkbox" value="' + i + '"' + (selected && selected.includes(i) ? ' checked' : '') + '>' + n + '</label>'
+    '<label' + (i >= 5 ? ' class="wknd"' : '') + '><input type="checkbox" value="' + i + '"' + (selected && selected.includes(i) ? ' checked' : '') + '>' + n + '</label>'
   ).join('');
 }
 function openZoneForm(zoneId){
@@ -2012,7 +2012,7 @@ function renderDiagResults(){
       + '<p class="note" style="margin-top:4px">' + esc(r.pr.kind) + '</p>'
       + '<p style="font-size:14px;margin:8px 0">' + esc(r.pr.desc) + '</p>'
       + '<p style="font-size:14px;font-weight:800;margin:8px 0 4px">מה עושים:</p>'
-      + '<ol style="font-size:14px;margin:0;padding-right:18px">' + r.pr.treatment.map(t => '<li style="margin-bottom:4px">' + esc(t) + '</li>').join('') + '</ol>'
+      + '<ol style="font-size:14px;margin:0;padding-inline-start:18px">' + r.pr.treatment.map(t => '<li style="margin-bottom:4px">' + esc(t) + '</li>').join('') + '</ol>'
       + '<p class="note" style="margin-top:8px"><b>מניעה:</b> ' + esc(r.pr.prevention) + '</p>'
       + '<div class="btn-row" style="margin-top:10px"><button class="btn secondary" data-dsave="' + r.pr.id + '">שמור אבחון זה</button></div>'
       + '</div>';

@@ -74,7 +74,7 @@ window.__errBuf = [];
     </div>
 
     <div class="search-wrap">
-      <div class="search-box"><span class="mag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><input type="text" id="homeSearch" placeholder="חיפוש צמח או מיקום…"></div>
+      <div class="search-box"><span class="mag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><input type="text" id="homeSearch" dir="auto" placeholder="חיפוש צמח או מיקום…"></div>
     </div>
 
     <div class="action-row">
@@ -111,7 +111,7 @@ window.__errBuf = [];
   <!-- ================= PLANTS ================= -->
   <section class="screen" id="screen-plants">
     <div class="search-wrap">
-      <div class="search-box"><span class="mag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><input type="text" id="plantsSearch" placeholder="חיפוש צמח או מיקום…"></div>
+      <div class="search-box"><span class="mag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><input type="text" id="plantsSearch" dir="auto" placeholder="חיפוש צמח או מיקום…"></div>
     </div>
     <h2 class="section-title">הצמחים שלי <button class="link-btn" id="plantsAdd">+ הוסף צמח</button></h2>
     <div class="filter-row" id="plantChips"></div>
@@ -194,7 +194,7 @@ window.__errBuf = [];
       <h3>המערכת שלי</h3>
       <div class="field">
         <label for="sysName">שם המערכת</label>
-        <input type="text" id="sysName" placeholder="למשל: בקר השקיה גינה">
+        <input type="text" id="sysName" dir="auto" placeholder="למשל: בקר השקיה גינה">
       </div>
       <button class="btn" id="sysSave">שמור</button>
       <p class="note" style="margin-top:10px">כאן מתעדים את תוכנית ההשקיה. הסטטוס החי והשליטה בבקר נמצאים בכרטיס "בקר השקיה חי" למעלה — דורש התחברות עם גוגל.</p>
@@ -206,7 +206,7 @@ window.__errBuf = [];
       <h3 id="zoneFormTitle">אזור חדש</h3>
       <div class="field">
         <label for="z_name">שם האזור</label>
-        <input type="text" id="z_name" placeholder="למשל: דשא קדמי">
+        <input type="text" id="z_name" dir="auto" placeholder="למשל: דשא קדמי">
       </div>
       <div class="field">
         <label>ימי השקיה</label>
@@ -355,7 +355,7 @@ window.__errBuf = [];
     </div>
     <div class="field">
       <label for="f_name">שם הצמח</label>
-      <input type="text" id="f_name" placeholder="למשל: נענע">
+      <input type="text" id="f_name" dir="auto" placeholder="למשל: נענע">
     </div>
     <div class="field">
       <label for="f_category">קטגוריה</label>
@@ -369,11 +369,11 @@ window.__errBuf = [];
     </div>
     <div class="field">
       <label for="f_location">מיקום</label>
-      <input type="text" id="f_location" placeholder="למשל: מרפסת מזרח">
+      <input type="text" id="f_location" dir="auto" placeholder="למשל: מרפסת מזרח">
     </div>
     <div class="field">
       <label for="f_notes">הערות</label>
-      <textarea id="f_notes" rows="2" placeholder="כל מה שחשוב לזכור על הצמח"></textarea>
+      <textarea id="f_notes" dir="auto" rows="2" placeholder="כל מה שחשוב לזכור על הצמח"></textarea>
     </div>
     <div class="field">
       <label>אופן השקיה</label>
@@ -456,7 +456,7 @@ window.__errBuf = [];
     <div class="form-photo" id="j_preview" style="margin-bottom:14px"></div>
     <div class="field">
       <label for="j_note">הערה (לא חובה)</label>
-      <textarea id="j_note" rows="2" placeholder="למשל: העלים נראים ירוקים ובריאים"></textarea>
+      <textarea id="j_note" dir="auto" rows="2" placeholder="למשל: העלים נראים ירוקים ובריאים"></textarea>
     </div>
     <div class="btn-row">
       <button class="btn" id="journalSave">שמור ביומן</button>
@@ -508,11 +508,11 @@ window.__errBuf = [];
   <div class="modal">
     <div class="modal-head"><h3>עריכת עדנית</h3><button class="x-btn" onclick="closeModal('planterModal')">✕</button></div>
     <div class="field"><label>מספר עדנית</label><input type="number" id="pl_number" min="1"></div>
-    <div class="field"><label>שם</label><input type="text" id="pl_name"></div>
+    <div class="field"><label>שם</label><input type="text" id="pl_name" dir="auto"></div>
     <div class="field"><label>קיבולת (ליטרים)</label><input type="number" id="pl_capacity" min="1" placeholder="למשל: 25"></div>
-    <div class="field"><label>סוג אדמה</label><input type="text" id="pl_soil" placeholder="למשל: תערובת חומצית"></div>
-    <div class="field"><label>מיקום</label><input type="text" id="pl_location" placeholder="למשל: מרפסת מזרח"></div>
-    <div class="field"><label>הערות</label><textarea id="pl_notes" rows="2"></textarea></div>
+    <div class="field"><label>סוג אדמה</label><input type="text" id="pl_soil" dir="auto" placeholder="למשל: תערובת חומצית"></div>
+    <div class="field"><label>מיקום</label><input type="text" id="pl_location" dir="auto" placeholder="למשל: מרפסת מזרח"></div>
+    <div class="field"><label>הערות</label><textarea id="pl_notes" dir="auto" rows="2"></textarea></div>
     <div class="btn-row"><button class="btn" onclick="savePlanter()">שמור</button></div>
   </div>
 </div>
@@ -571,11 +571,11 @@ window.__errBuf = [];
 <div class="modal-backdrop" id="addFertModal">
   <div class="modal">
     <div class="modal-head"><h3>קניתי חומר חדש 🛒</h3><button class="x-btn" onclick="closeModal('addFertModal')">✕</button></div>
-    <div class="field"><label>שם החומר *</label><input type="text" id="cf_name" placeholder="למשל: ברזל נוזלי"></div>
-    <div class="field"><label>סוג</label><input type="text" id="cf_type" placeholder="למשל: דשן ברזל"></div>
-    <div class="field"><label>תיאור</label><textarea id="cf_desc" rows="2"></textarea></div>
-    <div class="field"><label>מינון</label><input type="text" id="cf_dosage" placeholder="למשל: 5 מ״ל לליטר"></div>
-    <div class="field"><label>כמות</label><input type="text" id="cf_qty" placeholder="למשל: 500 מ״ל"></div>
+    <div class="field"><label>שם החומר *</label><input type="text" id="cf_name" dir="auto" placeholder="למשל: ברזל נוזלי"></div>
+    <div class="field"><label>סוג</label><input type="text" id="cf_type" dir="auto" placeholder="למשל: דשן ברזל"></div>
+    <div class="field"><label>תיאור</label><textarea id="cf_desc" dir="auto" rows="2"></textarea></div>
+    <div class="field"><label>מינון</label><input type="text" id="cf_dosage" dir="auto" placeholder="למשל: 5 מ״ל לליטר"></div>
+    <div class="field"><label>כמות</label><input type="text" id="cf_qty" dir="auto" placeholder="למשל: 500 מ״ל"></div>
     <div class="btn-row"><button class="btn" onclick="addCustomFert()">הוסף למלאי</button></div>
   </div>
 </div>
